@@ -5,8 +5,12 @@ from typing import Callable
 from datetime import datetime
 
 
-def normalize_reference_string(ref: str):
-    return ref.strip("0 ").replace(" ", "")
+def normalize_reference_string(ref: str | None):
+    return ref.strip("0 ").replace(" ", "") if ref else None
+
+
+def parse_date(value: str | None):
+    return datetime.fromisoformat(value) if value else None
 
 
 def map_find_attachment_args(func: Callable[dict, dict]):
@@ -20,7 +24,7 @@ def map_find_attachment_args(func: Callable[dict, dict]):
             amount=transaction_dict["amount"],
             contact=transaction_dict["contact"],
             reference=normalize_reference_string(
-                transaction_dict["reference"]) if transaction_dict["reference"] else None
+                transaction_dict.get("reference"))
 
         )
 
@@ -30,40 +34,25 @@ def map_find_attachment_args(func: Callable[dict, dict]):
 
         for attachment in attachment_dict_list:
 
-            attachment_data = attachment['data']
+            data = attachment['data']
 
-            # normalize and transform fields to be easily compared in the main comparison function
-
-            invoice_number = attachment_data['invoice_number'] if 'invoice_number' in attachment_data else None
-
-            invoicing_date = datetime.fromisoformat(
-                attachment_data['invoicing_date']) if 'invoicing_date' in attachment_data else None
-
-            due_date = datetime.fromisoformat(
-                attachment_data['due_date']) if 'due_date' in attachment_data else None
-
-            issuer = attachment_data['issuer'] if 'issuer' in attachment_data else None
-
-            supplier = attachment_data['supplier'] if 'supplier' in attachment_data else None
-
-            recipient = attachment_data['recipient'] if 'recipient' in attachment_data else None
-
-            total_amount = attachment_data['total_amount']
-
-            reference = normalize_reference_string(
-                attachment_data['reference']) if attachment_data['reference'] else None
+            # normalize and parse fields to be more easier processing later
 
             attachment_mapped = Attachment(
                 type=attachment['type'],
                 id=attachment['id'],
                 data=AttachmentData(
-                    invoice_number=invoice_number,
-                    invoicing_date=invoicing_date,
-                    due_date=due_date,
-                    issuer=issuer,
-                    recipient=recipient,
-                    total_amount=total_amount,
-                    reference=reference)
+                    invoice_number=data.get('invoice_number'),
+                    invoicing_date=parse_date(data.get('invoicing_date')),
+                    receiving_date=parse_date(data.get('receiving_date')),
+                    due_date=parse_date(data.get('due_date')),
+                    issuer=data.get('issuer'),
+                    supplier=data.get('supplier'),
+                    recipient=data.get('recipient'),
+                    total_amount=data.get('total_amount'),
+                    reference=normalize_reference_string(
+                        data.get('reference'))
+            )
             )
 
             attachment_mapped_list.append(attachment_mapped)
@@ -71,3 +60,43 @@ def map_find_attachment_args(func: Callable[dict, dict]):
         return func(transaction_mapped, attachment_mapped_list)
 
     return wrapper
+
+def map_find_transaction_args(func: Callable):
+    @wraps(func)
+    def wrapper(attachment_dict, transaction_dict_list):
+
+        data = attachment_dict["data"]
+
+        attachment_mapped = Attachment(
+            type=attachment_dict["type"],
+            id=attachment_dict["id"],
+            data=AttachmentData(
+                invoice_number=data.get("invoice_number"),
+                invoicing_date=parse_date(data.get("invoicing_date")),
+                receiving_date=parse_date(data.get("receiving_date")),
+                due_date=parse_date(data.get("due_date")),
+                issuer=data.get("issuer"),
+                supplier=data.get("supplier"),
+                recipient=data.get("recipient"),
+                total_amount=data.get("total_amount"),
+                reference=normalize_reference_string(data.get("reference")),
+            )
+        )
+
+        transaction_mapped_list: list[Transaction] = []
+
+        for transaction in transaction_dict_list:
+            transaction_mapped_list.append(
+                Transaction(
+                    id=transaction["id"],
+                    date=parse_date(transaction["date"]),
+                    amount=transaction["amount"],
+                    contact=transaction.get("contact"),
+                    reference=normalize_reference_string(transaction.get("reference")),
+                )
+            )
+
+        return func(attachment_mapped, transaction_mapped_list)
+
+    return wrapper
+
