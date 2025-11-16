@@ -36,7 +36,7 @@ def map_find_attachment_args(func: Callable[dict, dict]):
 
             data = attachment['data']
 
-            # normalize and parse fields to be more easier processing later
+            # normalize and parse fields for easy processing later
 
             attachment_mapped = Attachment(
                 type=attachment['type'],

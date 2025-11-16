@@ -1,16 +1,18 @@
 from difflib import SequenceMatcher
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from typing import NamedTuple
 from .models import Attachment, Transaction
 from .map_args_to_model import map_find_attachment_args, map_find_transaction_args
 
 
-class AttachmentScore(NamedTuple):
+@dataclass
+class AttachmentScore:
     attachment: Attachment
     score: int
 
 
-class TransactionScore(NamedTuple):
+@dataclass
+class TransactionScore:
     transaction: Transaction
     score: int
 
@@ -23,6 +25,8 @@ class NoComparableDates(Exception):
 
 def get_match_score(transaction: Transaction, attachment: Attachment) -> int:
     match_score = 0
+
+    # all signals get the same weight if they are over their threshold values
 
     if abs(attachment.data.total_amount) == abs(transaction.amount):
         match_score += 1
@@ -91,6 +95,7 @@ def find_attachment(
 
     best_match = max(attachment_match_scores, key=lambda x: x.score)
 
+    # score needs to be over 2, otherwise we get false positives
     if best_match.score > 2:
         return asdict(best_match.attachment)
 
