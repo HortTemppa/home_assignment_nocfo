@@ -16,6 +16,7 @@ class AttachmentData:
     total_amount: float
     invoice_number: Optional[str] = None
     invoicing_date: Optional[date] = None
+    receiving_date: Optional[date] = None
     due_date: Optional[date] = None
     recipient: Optional[str] = None
     reference: Optional[str] = None
