@@ -67,6 +67,7 @@ def get_min_date_difference(transaction: Transaction, attachment: Attachment) ->
         return (transaction.date - attachment.data.receiving_date).days
 
     if invoicing_date and due_date:
+        # pick the attachment date with minimum difference to transaction date
         return min((transaction.date - attachment.data.invoicing_date).days, (transaction.date - attachment.data.due_date).days)
     elif invoicing_date:
         return (transaction.date - attachment.data.invoicing_date).days
@@ -96,7 +97,7 @@ def find_attachment(
     best_match = max(attachment_match_scores, key=lambda x: x.score)
 
     # score needs to be over 2, otherwise we get false positives
-    if best_match.score > 2:
+    if best_match.score >= 3:
         return asdict(best_match.attachment)
 
     return None
@@ -118,7 +119,8 @@ def find_transaction(
 
         transaction_match_score = get_match_score(transaction, attachment)
 
-        transaction_match_scores.append(TransactionScore(transaction, transaction_match_score))
+        transaction_match_scores.append(
+            TransactionScore(transaction, transaction_match_score))
 
     best_match = max(transaction_match_scores, key=lambda x: x.score)
 
