@@ -1,0 +1,68 @@
+[
+  {
+    "attachment": {
+      "type": "invoice",
+      "id": 3007,
+      "data": {
+        "invoice_number": "PINV-5100",
+        "invoicing_date": "2024-08-02",
+        "due_date": "2024-08-16",
+        "supplier": "Pinewood Ltd",
+        "total_amount": 324.1,
+        "reference": null
+      }
+    },
+    "transaction": {
+      "id": 2008,
+      "date": "2024-08-02",
+      "amount": -324.1,
+      "contact": null,
+      "reference": null
+    },
+    "expected_score": 2
+  },
+  {
+    "attachment": {
+      "type": "invoice",
+      "id": 3001,
+      "data": {
+        "invoice_number": "INV-1001",
+        "invoicing_date": "2024-06-15",
+        "due_date": "2024-07-15",
+        "issuer": "John Doe Consulting",
+        "recipient": "Jane Smith",
+        "total_amount": 175,
+        "reference": "12345672"
+      }
+    },
+    "transaction": {
+      "id": 2009,
+      "date": "2024-08-10",
+      "amount": -88.88,
+      "contact": "Random Vendor Oy",
+      "reference": "RF661234000001"
+    },
+    "expected_score": 0
+  },
+  {
+    "attachment": {
+      "type": "invoice",
+      "id": 1234,
+      "data": {
+        "invoice_number": "test-INV-1234",
+        "invoicing_date": "2024-08-07",
+        "due_date": "2024-08-21",
+        "supplier": "Test Supplier",
+        "total_amount": 500,
+        "reference": "ref"
+      }
+    },
+    "transaction": {
+      "id": 1234,
+      "date": "2024-08-20",
+      "amount": -500,
+      "contact": "Text Suppler"
+    },
+    "expected_score": 3
+  }
+]
