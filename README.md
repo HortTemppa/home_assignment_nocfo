@@ -6,7 +6,7 @@ python run.py
 
 ## Description
 
-I wrapped the main matching functions with wrapper decorators that map the arguments to dataclass models. Pydantic could be used for more robust validation etc. but for this task I didn't want to introduce any dependencies that are not typically distributed with Python.
+I wrapped the main matching functions with wrapper decorators that map the arguments to dataclass models. Propably just mapping in beginning of the functions would've just as fine though. Pydantic could be used for more robust validation etc. but for this task I didn't want to introduce any dependencies that are not typically distributed with Python, so it can be ran without installing anything extra.
 
 Scoring the different signals is simple: each signal gets 1 point if it matches well with the compared transaction/attachment.
 - For transaction amount vs attachment amount I just chose that they must match exactly to get a point. 
